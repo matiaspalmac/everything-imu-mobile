@@ -17,7 +17,7 @@ repository = "https://github.com/matiaspalmac/everything-imu-mobile"
 [workspace.dependencies]
 nalgebra = "0.34"
 serde = { version = "1.0", features = ["derive"] }
-approx = "0.5"
+approx = "0.7"
 proptest = "1.5"
 serde_json = "1.0"
 
