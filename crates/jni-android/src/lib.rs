@@ -28,7 +28,7 @@ pub fn fusion_version() -> &'static str {
 /// residual) reject the sample cloud. Factored out of the JNI entry point so the
 /// batch-to-`[6]` shaping is unit-testable on the host without a JVM.
 fn fit_mag_batch(flat: &[f32]) -> Option<[f32; 6]> {
-    if flat.is_empty() || flat.len() % 3 != 0 {
+    if flat.is_empty() || !flat.len().is_multiple_of(3) {
         return None;
     }
     let mut wizard = MagCalWizard::new();
@@ -71,13 +71,14 @@ fn vqf_free(handle: i64) {
 #[cfg(target_os = "android")]
 mod android_bindings {
     use super::*;
+    use jni::errors::{LogErrorAndDefault, Result};
     use jni::objects::{JClass, JFloatArray};
-    use jni::sys::{jdouble, jfloat, jfloatArray, jlong};
-    use jni::JNIEnv;
+    use jni::sys::{jdouble, jfloat, jlong};
+    use jni::EnvUnowned;
 
     #[no_mangle]
     pub extern "system" fn Java_cl_matiaspalma_everythingimu_core_fusion_VqfNative_nativeNew(
-        _env: JNIEnv,
+        _env: EnvUnowned,
         _class: JClass,
         sample_rate_hz: jdouble,
     ) -> jlong {
@@ -86,7 +87,7 @@ mod android_bindings {
 
     #[no_mangle]
     pub extern "system" fn Java_cl_matiaspalma_everythingimu_core_fusion_VqfNative_nativeDrop(
-        _env: JNIEnv,
+        _env: EnvUnowned,
         _class: JClass,
         handle: jlong,
     ) {
@@ -95,7 +96,7 @@ mod android_bindings {
 
     #[no_mangle]
     pub extern "system" fn Java_cl_matiaspalma_everythingimu_core_fusion_VqfNative_nativeUpdateImu(
-        _env: JNIEnv,
+        _env: EnvUnowned,
         _class: JClass,
         handle: jlong,
         gx: jfloat,
@@ -124,7 +125,7 @@ mod android_bindings {
 
     #[no_mangle]
     pub extern "system" fn Java_cl_matiaspalma_everythingimu_core_fusion_VqfNative_nativeUpdateMarg(
-        _env: JNIEnv,
+        _env: EnvUnowned,
         _class: JClass,
         handle: jlong,
         gx: jfloat,
@@ -164,7 +165,7 @@ mod android_bindings {
     pub extern "system" fn Java_cl_matiaspalma_everythingimu_core_fusion_VqfNative_nativeQuat6d<
         'l,
     >(
-        env: JNIEnv<'l>,
+        mut env: EnvUnowned<'l>,
         _class: JClass<'l>,
         handle: jlong,
         out: JFloatArray<'l>,
@@ -175,7 +176,8 @@ mod android_bindings {
         let vqf = unsafe { vqf_mut(handle) };
         let q = vqf.quat_6d();
         let buf = [q[0] as f32, q[1] as f32, q[2] as f32, q[3] as f32];
-        let _ = env.set_float_array_region(&out, 0, &buf);
+        env.with_env(|env| -> Result<()> { out.set_region(env, 0, &buf) })
+            .resolve::<LogErrorAndDefault>();
     }
 
     /// Fill `out` with the 9-DOF quaternion (gyro + accel + mag) as [w, x, y, z].
@@ -184,7 +186,7 @@ mod android_bindings {
     pub extern "system" fn Java_cl_matiaspalma_everythingimu_core_fusion_VqfNative_nativeQuat9d<
         'l,
     >(
-        env: JNIEnv<'l>,
+        mut env: EnvUnowned<'l>,
         _class: JClass<'l>,
         handle: jlong,
         out: JFloatArray<'l>,
@@ -194,7 +196,8 @@ mod android_bindings {
         }
         let vqf = unsafe { vqf_mut(handle) };
         let buf = catch_quat_9d(vqf);
-        let _ = env.set_float_array_region(&out, 0, &buf);
+        env.with_env(|env| -> Result<()> { out.set_region(env, 0, &buf) })
+            .resolve::<LogErrorAndDefault>();
     }
 
     /// Returns the 9-DOF quaternion, falling back to 6-DOF until a magnetometer
@@ -222,29 +225,21 @@ mod android_bindings {
     pub extern "system" fn Java_cl_matiaspalma_everythingimu_core_calibration_MagCalNative_nativeFit<
         'l,
     >(
-        env: JNIEnv<'l>,
+        mut env: EnvUnowned<'l>,
         _class: JClass<'l>,
         samples: JFloatArray<'l>,
-    ) -> jfloatArray {
-        let len = match env.get_array_length(&samples) {
-            Ok(n) if n > 0 => n as usize,
-            _ => return std::ptr::null_mut(),
-        };
-        let mut buf = vec![0f32; len];
-        if env.get_float_array_region(&samples, 0, &mut buf).is_err() {
-            return std::ptr::null_mut();
-        }
-        let Some(result) = fit_mag_batch(&buf) else {
-            return std::ptr::null_mut();
-        };
-        let out = match env.new_float_array(6) {
-            Ok(arr) => arr,
-            Err(_) => return std::ptr::null_mut(),
-        };
-        if env.set_float_array_region(&out, 0, &result).is_err() {
-            return std::ptr::null_mut();
-        }
-        out.into_raw()
+    ) -> JFloatArray<'l> {
+        env.with_env(|env| -> Result<JFloatArray<'l>> {
+            let mut buf = vec![0f32; samples.len(env)?];
+            samples.get_region(env, 0, &mut buf)?;
+            let Some(result) = fit_mag_batch(&buf) else {
+                return Ok(JFloatArray::null());
+            };
+            let out = env.new_float_array(6)?;
+            out.set_region(env, 0, &result)?;
+            Ok(out)
+        })
+        .resolve::<LogErrorAndDefault>()
     }
 }
 
