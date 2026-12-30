@@ -65,7 +65,7 @@ private fun blePermissions(): Array<String> =
     }
 
 /**
- * On Android 6–11 (API < 31) BLE scanning needs the location master toggle ON
+ * On Android 7–11 (API < 31) BLE scanning needs the location master toggle ON
  * in addition to the permission; without it startScan returns zero results.
  * On API 31+ scanning uses BLUETOOTH_SCAN and does not depend on location.
  */

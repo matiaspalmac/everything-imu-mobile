@@ -19,7 +19,6 @@ import androidx.core.content.getSystemService
 object BatteryOptHelper {
 
     fun isIgnoringOptimizations(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
         val pm = context.getSystemService<PowerManager>() ?: return false
         return pm.isIgnoringBatteryOptimizations(context.packageName)
     }
@@ -31,9 +30,6 @@ object BatteryOptHelper {
      */
     @SuppressLint("BatteryLife")
     fun requestIgnoreOptimizationsIntent(context: Context): Intent {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return Intent(Settings.ACTION_SETTINGS).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-        }
         val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
             data = Uri.parse("package:${context.packageName}")
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -63,12 +59,8 @@ object BatteryOptHelper {
 
     /** Falls back to the OS settings list when the direct intent is unavailable. */
     fun openOptimizationSettings(): Intent {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        } else {
-            Intent(Settings.ACTION_SETTINGS).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+        return Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
 

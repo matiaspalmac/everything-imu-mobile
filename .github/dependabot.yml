@@ -7,6 +7,11 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    ignore:
+      # approx follows the version nalgebra uses (0.5). For 0.5.x these two mean
+      # >=0.6. A `versions` range would also hide security updates.
+      - dependency-name: approx
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
       cargo-minor-patch:
         update-types:
@@ -29,6 +34,13 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 3
+    ignore:
+      # The Rust version is set by hand together with rust-toolchain.toml.
+      - dependency-name: dtolnay/rust-toolchain
+        update-types:
+          - version-update:semver-patch
+          - version-update:semver-minor
+          - version-update:semver-major
     groups:
       github-actions-minor-patch:
         update-types:

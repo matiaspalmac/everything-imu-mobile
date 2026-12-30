@@ -5,7 +5,6 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
-import android.os.Build
 import android.util.Log
 import java.lang.ref.WeakReference
 import java.net.DatagramSocket
@@ -40,7 +39,6 @@ class WifiBinder(context: Context) {
 
     fun bindToWifi() {
         if (callback != null) return
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         // Transport only — do NOT require NET_CAPABILITY_INTERNET. A LAN with no
         // WAN, or a Wear Wi-Fi that drops "validated internet" when the screen
         // turns off, would otherwise stop matching and leave our sockets on the
@@ -83,7 +81,6 @@ class WifiBinder(context: Context) {
      * effort: a failure leaves the socket on the default route.
      */
     fun bindSocket(socket: DatagramSocket) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         sockets.add(WeakReference(socket))
         pruneDeadRefs()
         val net = boundNetwork ?: return
@@ -95,7 +92,6 @@ class WifiBinder(context: Context) {
     }
 
     private fun rebindAll(network: Network) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         val snapshot = synchronized(sockets) { sockets.toList() }
         for (ref in snapshot) {
             val s = ref.get() ?: continue
@@ -118,7 +114,6 @@ class WifiBinder(context: Context) {
     fun release() {
         sockets.clear()
         boundNetwork = null
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         val cb = callback ?: return
         try {
             cm.unregisterNetworkCallback(cb)
