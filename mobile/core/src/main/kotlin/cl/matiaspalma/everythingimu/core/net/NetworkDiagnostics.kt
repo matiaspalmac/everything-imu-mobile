@@ -5,7 +5,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
-import android.os.Build
 import androidx.core.content.getSystemService
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -43,13 +42,8 @@ object NetworkDiagnostics {
     ): DiagnosticsReport {
         val cm = context.getSystemService<ConnectivityManager>()
         val wifi = context.getSystemService<WifiManager>()
-        val wifiConnected = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val active = cm?.activeNetwork
-            val caps = active?.let { cm.getNetworkCapabilities(it) }
-            caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
-        } else {
-            wifi?.isWifiEnabled == true && (wifi.connectionInfo?.networkId ?: -1) != -1
-        }
+        val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
+        val wifiConnected = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
         val ssid = wifi?.connectionInfo?.ssid?.trim('"').takeIf { !it.isNullOrBlank() && it != "<unknown ssid>" }
         val localIp = wifi?.connectionInfo?.ipAddress?.takeIf { it != 0 }?.let { ip ->
             "${ip and 0xff}.${(ip shr 8) and 0xff}.${(ip shr 16) and 0xff}.${(ip shr 24) and 0xff}"

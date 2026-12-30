@@ -24,7 +24,9 @@ val hasReleaseSigning = releaseStoreFile != null && releaseStorePassword != null
 
 android {
     namespace = "cl.matiaspalma.everythingimu.wear"
-    compileSdk = 35
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "cl.matiaspalma.everythingimu.wear"

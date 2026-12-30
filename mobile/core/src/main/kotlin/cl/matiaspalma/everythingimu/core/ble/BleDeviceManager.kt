@@ -296,8 +296,7 @@ class BleDeviceManager(
             // A live link clears the reconnect budget so a later independent blip
             // starts its attempt count from zero.
             reconnectAttempts.remove(device.address)
-            // putIfAbsent (not computeIfAbsent, which is API 24+) keeps this
-            // atomic on the minSdk-21 floor.
+            // putIfAbsent keeps this atomic.
             val handle = handles[device.address] ?: run {
                 val fresh = nextHandle.getAndIncrement()
                 handles.putIfAbsent(device.address, fresh) ?: fresh
@@ -354,8 +353,7 @@ class BleDeviceManager(
             // A live link clears the reconnect budget so a later independent blip
             // starts its attempt count from zero.
             reconnectAttempts.remove(device.address)
-            // putIfAbsent (not computeIfAbsent, which is API 24+) keeps this
-            // atomic on the minSdk-21 floor.
+            // putIfAbsent keeps this atomic.
             val handle = handles[device.address] ?: run {
                 val fresh = nextHandle.getAndIncrement()
                 handles.putIfAbsent(device.address, fresh) ?: fresh

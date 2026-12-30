@@ -52,13 +52,7 @@ class Jc2Device(
     private val mainHandler = Handler(Looper.getMainLooper())
 
     fun connect() {
-        // The TRANSPORT_LE overload needs API 23; BLE scanning itself is
-        // gated on API 31 permissions upstream, so the fallback is theoretical.
-        gatt = if (Build.VERSION.SDK_INT >= 23) {
-            btDevice.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
-        } else {
-            btDevice.connectGatt(context, false, callback)
-        }
+        gatt = btDevice.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
     }
 
     fun rumble(intensity: Float) {

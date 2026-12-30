@@ -7,10 +7,12 @@ plugins {
 
 android {
     namespace = "cl.matiaspalma.everythingimu.core"
-    compileSdk = 35
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
-        minSdk = 21
+        minSdk = 24
         consumerProguardFiles("consumer-rules.pro")
     }
 

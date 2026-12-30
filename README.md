@@ -144,8 +144,8 @@ The build cross-compiles `crates/jni-android` with `cargo-ndk` for
 
 If `cargo` and `cargo-ndk` are not on `PATH`, a debug build falls back to any
 prebuilt `jniLibs`. A release build instead fails, so it can never ship without
-the native fusion library. `minSdk` is 21 on the phone and 25 on Wear OS;
-`compileSdk` is 35.
+the native fusion library. `minSdk` is 24 (Android 7.0) on the phone and 25 on Wear OS;
+`compileSdk` is 37.1.
 
 ---
 

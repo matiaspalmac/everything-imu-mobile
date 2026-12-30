@@ -24,11 +24,13 @@ val hasReleaseSigning = releaseStoreFile != null && releaseStorePassword != null
 
 android {
     namespace = "cl.matiaspalma.everythingimu.mobile"
-    compileSdk = 35
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "cl.matiaspalma.everythingimu.mobile"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 35
         versionCode = 7
         versionName = "1.0.7"
