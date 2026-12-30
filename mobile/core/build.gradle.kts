@@ -3,7 +3,6 @@ import java.io.File
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
 }
 
 android {
@@ -152,8 +151,9 @@ val verifyJniLibs = tasks.register("verifyJniLibs") {
     description = "Fail the build if a targeted libjni_android.so is missing."
     dependsOn(buildJniAndroid)
     val libsRoot = jniLibsAbsPath
+    val abis = jniAbis
     doLast {
-        val missing = jniAbis.filter { abi ->
+        val missing = abis.filter { abi ->
             !File(File(libsRoot, abi), "libjni_android.so").isFile
         }
         if (missing.isNotEmpty()) {
